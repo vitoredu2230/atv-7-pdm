@@ -3,10 +3,43 @@ type Motorcycle = {
   brand: string;
   model: string;
   year: number;
-  category: string;
+  quantity?: number;
 };
 
-export const MOCK_DATA: Motorcycle[] = [
+type FlatListData = (Motorcycle & {category: string})[];
+
+type SectionListData = {
+  title: string,
+  data: Motorcycle[]
+  quantity?: number;
+}[]
+
+function convertData(arrayData: FlatListData): SectionListData{
+  let result:SectionListData = []
+
+  arrayData.forEach((motorcycle) => {
+    const cat = result.find(r => r.title === motorcycle.category)
+
+    if(cat){
+      cat.data.push(motorcycle)
+      cat.quantity = cat.data.length;
+    }else{
+      const newCat = {
+        title: motorcycle.category,
+        data: [
+          motorcycle
+        ],
+        quantity: 1
+      }
+
+      result.push(newCat)
+    }
+  })
+
+  return result
+}
+
+export const dataList: FlatListData = [
   {
     id: "1",
     brand: "Yamaha",
@@ -7008,3 +7041,5 @@ export const MOCK_DATA: Motorcycle[] = [
     category: "Sport",
   },
 ];
+
+export const convertedData = convertData(dataList)
